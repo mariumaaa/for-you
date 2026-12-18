@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fbf5ee;
+    --paper:#fffaf4;
+    --blush:#f3d9d4;
+    --rose:#c97b84;
+    --rose-deep:#9e4f5c;
+    --ink:#3d2b2b;
+    --ink-soft:#7a6360;
+    --gold:#c9a26b;
+    --line:rgba(61,43,43,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Jost',system-ui,sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(201,123,132,.06) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 24px}
+
+  :focus-visible{outline:2px solid var(--rose-deep);outline-offset:3px;border-radius:3px}
+
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    backdrop-filter:blur(10px);
+    background:rgba(251,245,238,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1040px;margin:0 auto;padding:12px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .brand{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.25rem;color:var(--ink)}
+  .nav-links{display:flex;gap:18px;flex-wrap:wrap;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+  .nav-links a{color:var(--ink-soft);text-decoration:none}
+  .nav-links a:hover{color:var(--rose-deep)}
+
+  .btn{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    padding:8px 14px;border-radius:999px;font-family:'Jost',sans-serif;
+    font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+    transition:background .2s,border-color .2s,color .2s;
+  }
+  .btn:hover{border-color:var(--rose);color:var(--rose-deep)}
+  .btn.primary{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+  .btn.primary:hover{background:var(--rose);border-color:var(--rose)}
+  .btn.ghost{background:transparent}
+  .btn.danger:hover{border-color:#a33;color:#a33}
+
+  header.hero{
+    min-height:76vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:72px 24px 52px;
+  }
+  .hero h1{
+    font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(2.8rem,8vw,5.6rem);
+    line-height:1;color:var(--ink);
+  }
+  .hero h1 em{font-style:italic;color:var(--rose-deep)}
+  .hero p.sub{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.15rem,2.3vw,1.45rem);
+    color:var(--ink-soft);max-width:520px;margin:22px auto 0;
+  }
+
+  section{padding:76px 0}
+  .sec-head{text-align:center;margin-bottom:42px}
+  .sec-head h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(1.9rem,4vw,2.8rem)}
+  .sec-head p{color:var(--ink-soft);max-width:500px;margin:8px auto 0;font-size:.94rem}
+
+  .letters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
+  .letter{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:28px 26px;box-shadow:0 10px 28px -20px rgba(61,43,43,.35);
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .letter-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .letter h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.45rem;line-height:1.15}
+  .letter .meta{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .letter .body-text{
+    font-family:'Caveat',cursive;font-size:1.32rem;line-height:1.5;color:var(--ink);
+    white-space:pre-line;display:none;
+  }
+  .letter.open .body-text{display:block}
+  .letter .preview{font-family:'Caveat',cursive;font-size:1.25rem;color:var(--ink-soft)}
+  .letter.open .preview{display:none}
+  .letter-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;
+    margin-bottom:28px;
+  }
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+  .polaroid{
+    background:#fff;padding:12px 12px 16px;border-radius:2px;border:1px solid var(--line);
+    box-shadow:0 12px 30px -22px rgba(61,43,43,.5);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .photo-slot{
+    position:relative;aspect-ratio:4/3;background:var(--blush);border-radius:2px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-empty{
+    text-align:center;padding:16px;color:var(--rose-deep);
+    font-family:'Caveat',cursive;font-size:1.3rem;
+  }
+  .caption-input{
+    width:100%;border:1px solid transparent;background:transparent;
+    font-family:'Caveat',cursive;font-size:1.28rem;color:var(--ink-soft);
+    text-align:center;padding:4px 6px;border-radius:4px;
+  }
+  .caption-input:hover,.caption-input:focus{border-color:var(--line);background:var(--paper);color:var(--ink)}
+  .polaroid-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+  .spotify-box{
+    background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px;
+    box-shadow:0 12px 30px -22px rgba(61,43,43,.4);
+  }
+  .spotify-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .spotify-form input{
+    flex:1 1 260px;padding:11px 14px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;font-family:'Jost',sans-serif;font-size:.9rem;color:var(--ink);
+  }
+  .spotify-embed-wrap{min-height:152px;border-radius:12px;overflow:hidden;background:var(--blush);display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
+  .spotify-embed-wrap iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
+  .spotify-placeholder{color:var(--ink-soft);font-size:.92rem}
+
+  .film{
+    background:var(--ink);border-radius:6px;padding:24px;color:var(--cream);
+    box-shadow:0 22px 46px -28px rgba(61,43,43,.7);
+  }
+  .screen{
+    aspect-ratio:16/9;background:#1c1212;border-radius:4px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .screen video{width:100%;height:100%;object-fit:cover;display:none}
+  .screen.has-video video{display:block}
+  .screen.has-video .empty{display:none}
+  .empty{padding:24px;max-width:420px}
+  .empty h3{font-family:'Cormorant Garamond',serif;font-size:1.65rem;margin-bottom:8px}
+  .empty p{font-size:.88rem;color:rgba(251,245,238,.7);margin-bottom:16px}
+  .film-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+  .reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .reason{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:20px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .reason textarea{
+    width:100%;min-height:78px;resize:vertical;border:1px solid transparent;background:transparent;
+    font-family:'Caveat',cursive;font-size:1.3rem;line-height:1.4;color:var(--ink);padding:4px;border-radius:4px;
+  }
+  .reason textarea:hover,.reason textarea:focus{border-color:var(--line);background:#fff}
+
+  .edit-field{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:4px;
+    padding:8px 10px;font-family:'Jost',sans-serif;font-size:.9rem;color:var(--ink);
+  }
+  textarea.edit-field{min-height:110px;font-family:'Caveat',cursive;font-size:1.25rem;resize:vertical}
+
+  .lightbox{
+    position:fixed;inset:0;z-index:60;background:rgba(28,18,18,.86);
+    display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  .lightbox.open{display:flex}
+  .lightbox-inner{max-width:900px;max-height:88vh;text-align:center;color:#fff}
+  .lightbox-inner img{max-width:100%;max-height:76vh;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .lightbox-inner p{font-family:'Caveat',cursive;font-size:1.5rem;margin-top:12px}
+
+  footer{padding:64px 24px 56px;text-align:center;color:var(--ink-soft)}
+  footer .big{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.9rem;color:var(--ink)}
+  .hidden-input{display:none}
+
+  body.view-only .edit-only{display:none!important}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Page navigation">
+  <div class="topbar-inner">
+    <span class="brand" id="brandText" contenteditable="false">for you</span>
+    <div class="nav-links">
+      <a href="#letters">Letters</a>
+      <a href="#photos">Photos</a>
+      <a href="#music">Spotify</a>
+      <a href="#film">Video</a>
+      <a href="#notes">Notes</a>
+    </div>
+    <button class="btn" id="modeBtn" type="button">Edit page</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1 id="heroTitle" contenteditable="false">A few things <em>kept</em></h1>
+  <p class="sub" id="heroSub" contenteditable="false">Written down so I wouldn't forget them.</p>
+</header>
+
+<section id="letters">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Letters</h2>
+      <p>Tap one to open it.</p>
+    </div>
+    <div class="toolbar edit-only">
+      <button class="btn" id="addLetterBtn" type="button">+ Add letter</button>
+    </div>
+    <div class="letters-grid" id="lettersGrid"></div>
+  </div>
+</section>
+
+<section id="photos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Photos</h2>
+      <p>Add your own pictures from your device. Note: uploaded files stay in this browser unless you host them with the page.</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="addPhotoSlotBtn" type="button">+ Add photo card</button>
+      <button class="btn ghost edit-only" id="clearPhotosBtn" type="button">Clear photos</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <input class="hidden-input" id="photoPicker" type="file" accept="image/*" multiple>
+  </div>
+</section>
+
+<section id="music">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Song</h2>
+      <p>Paste any Spotify track, album, or playlist link.</p>
+    </div>
+    <div class="spotify-box">
+      <form class="spotify-form edit-only" id="spotifyForm">
+        <input id="spotifyInput" type="url" placeholder="https://open.spotify.com/track/..." aria-label="Spotify URL">
+        <button class="btn primary" type="submit">Load Spotify</button>
+        <button class="btn danger" id="clearSpotifyBtn" type="button">Remove</button>
+      </form>
+      <div class="spotify-embed-wrap" id="spotifyWrap">
+        <p class="spotify-placeholder">No Spotify link added yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="film">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Clip</h2>
+      <p>Plays locally in your browser.</p>
+    </div>
+    <div class="film">
+      <div class="screen" id="screen">
+        <video id="vid" controls playsinline preload="metadata"></video>
+        <div class="empty">
+          <h3>No clip loaded</h3>
+          <p>Pick a video file from your device to watch it here.</p>
+          <button class="btn primary" id="pickVideoBtn" type="button">Choose video</button>
+        </div>
+      </div>
+      <div class="film-bar">
+        <button class="btn" id="changeVideoBtn" type="button" style="display:none">Change video</button>
+        <button class="btn danger" id="removeVideoBtn" type="button" style="display:none">Remove video</button>
+      </div>
+      <input class="hidden-input" id="vidFile" type="file" accept="video/*">
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Small notes</h2>
+      <p>Click any card to edit its text.</p>
+    </div>
+    <div class="toolbar edit-only">
+      <button class="btn" id="addNoteBtn" type="button">+ Add note</button>
+    </div>
+    <div class="reasons" id="notesGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="big" id="footerNote" contenteditable="false">Still thinking of you.</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" alt="">
+    <p id="lightboxCaption"></p>
+    <button class="btn" id="closeLightbox" type="button" style="margin-top:12px">Close</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'personal_site_state_v1';
+
+const defaultState = {
+  brand: 'for you',
+  heroTitle: 'A few things <em>kept</em>',
+  heroSub: 'Written down so I wouldn\'t forget them.',
+  footerNote: 'Still thinking of you.',
+  spotifyUrl: '',
+  letters: [
+    { id: 'l1', title: 'Tuesday', tag: 'short note', body: 'Nothing big happened today, just wanted to send this.' },
+    { id: 'l2', title: 'When it\'s loud', tag: 'keep', body: 'You don\'t have to fix everything tonight. Take a breath.' }
+  ],
+  photos: [
+    { id: 'p1', caption: 'add a photo', src: '' },
+    { id: 'p2', caption: 'add a photo', src: '' },
+    { id: 'p3', caption: 'add a photo', src: '' }
+  ],
+  notes: [
+    { id: 'n1', text: 'how you laugh right before the punchline' },
+    { id: 'n2', text: 'the coffee order we always end up changing' },
+    { id: 'n3', text: 'long walks when neither of us checks the time' }
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+let state = loadState();
+let editing = true;
+let activePhotoTargetId = null;
+
+function saveState() {
+  try {
+    const slim = {
+      ...state,
+      photos: state.photos.map(p => ({
+        ...p,
+        src: p.src && p.src.startsWith('data:') && p.src.length > 900000 ? '' : p.src
+      }))
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+  } catch {}
+}
+
+function parseSpotifyEmbed(url) {
+  if (!url) return '';
+  const match = url.match(/open\.spotify\.com\/(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+  if (match) return `https://open.spotify.com/embed/${match[1]}/${match[2]}`;
+  const uri = url.match(/spotify:(track|album|playlist|episode):([a-zA-Z0-9]+)/);
+  if (uri) return `https://open.spotify.com/embed/${uri[1]}/${uri[2]}`;
+  return '';
+}
+
+function renderSpotify() {
+  const wrap = document.getElementById('spotifyWrap');
+  const input = document.getElementById('spotifyInput');
+  input.value = state.spotifyUrl || '';
+  const embedUrl = parseSpotifyEmbed(state.spotifyUrl);
+  if (!embedUrl) {
+    wrap.innerHTML = '<p class="spotify-placeholder">Paste a valid Spotify track, album, or playlist link above.</p>';
+    return;
+  }
+  wrap.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe>`;
+}
+
+function renderLetters() {
+  const grid = document.getElementById('lettersGrid');
+  grid.innerHTML = '';
+  state.letters.forEach((item, idx) => {
+    const card = document.createElement('article');
+    card.className = 'letter';
+    card.innerHTML = `
+      <div class="letter-top">
+        <div>
+          <div class="meta">${escapeHtml(item.tag || 'note')}</div>
+          <h3>${escapeHtml(item.title || 'Untitled')}</h3>
+        </div>
+        <button class="btn ghost" type="button" data-toggle="${idx}">Open</button>
+      </div>
+      <p class="preview">${escapeHtml(item.body.slice(0, 72))}${item.body.length > 72 ? '…' : ''}</p>
+      <div class="body-text">${escapeHtml(item.body)}</div>
+      <div class="letter-actions edit-only">
+        <button class="btn ghost" type="button" data-edit-letter="${idx}">Edit</button>
+        <button class="btn ghost danger" type="button" data-del-letter="${idx}">Delete</button>
+      </div>
+    `;
+    const toggleBtn = card.querySelector(`[data-toggle="${idx}"]`);
+    toggleBtn.addEventListener('click', () => {
+      const open = card.classList.toggle('open');
+      toggleBtn.textContent = open ? 'Close' : 'Open';
+    });
+    const editBtn = card.querySelector(`[data-edit-letter="${idx}"]`);
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        const title = prompt('Letter title:', item.title);
+        if (title === null) return;
+        const body = prompt('Letter text:', item.body);
+        if (body === null) return;
+        state.letters[idx] = { ...item, title, body };
+        saveState();
+        renderLetters();
+      });
+    }
+    const delBtn = card.querySelector(`[data-del-letter="${idx}"]`);
+    if (delBtn) {
+      delBtn.addEventListener('click', () => {
+        state.letters.splice(idx, 1);
+        saveState();
+        renderLetters();
+      });
+    }
+    grid.appendChild(card);
+  });
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  state.photos.forEach((p, idx) => {
+    const fig = document.createElement('figure');
+    fig.className = 'polaroid';
+    const slot = document.createElement('div');
+    slot.className = 'photo-slot';
+    if (p.src) {
+      const img = document.createElement('img');
+      img.src = p.src;
+      img.alt = p.caption || 'Uploaded photo';
+      slot.appendChild(img);
+      slot.addEventListener('click', () => openLightbox(p.src, p.caption));
+    } else {
+      slot.innerHTML = '<div class="photo-empty">Click to add photo</div>';
+      slot.addEventListener('click', () => triggerPhotoPick(p.id));
+    }
+
+    const cap = document.createElement('input');
+    cap.className = 'caption-input';
+    cap.value = p.caption || '';
+    cap.placeholder = 'write a caption…';
+    cap.addEventListener('input', () => {
+      state.photos[idx].caption = cap.value;
+      saveState();
+    });
+
+    const controls = document.createElement('div');
+    controls.className = 'polaroid-controls edit-only';
+    const uploadBtn = document.createElement('button');
+    uploadBtn.className = 'btn ghost';
+    uploadBtn.type = 'button';
+    uploadBtn.textContent = p.src ? 'Replace' : 'Upload';
+    uploadBtn.addEventListener('click', () => triggerPhotoPick(p.id));
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'btn ghost danger';
+    removeBtn.type = 'button';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      state.photos.splice(idx, 1);
+      saveState();
+      renderPhotos();
+    });
+
+    controls.append(uploadBtn, removeBtn);
+    fig.append(slot, cap, controls);
+    grid.appendChild(fig);
+  });
+}
+
+function renderNotes() {
+  const grid = document.getElementById('notesGrid');
+  grid.innerHTML = '';
+  state.notes.forEach((n, idx) => {
+    const card = document.createElement('div');
+    card.className = 'reason';
+    const ta = document.createElement('textarea');
+    ta.value = n.text;
+    ta.readOnly = !editing;
+    ta.addEventListener('input', () => {
+      state.notes[idx].text = ta.value;
+      saveState();
+    });
+    const del = document.createElement('button');
+    del.className = 'btn ghost danger edit-only';
+    del.type = 'button';
+    del.textContent = 'Remove';
+    del.addEventListener('click', () => {
+      state.notes.splice(idx, 1);
+      saveState();
+      renderNotes();
+    });
+    card.append(ta, del);
+    grid.appendChild(card);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+const photoPicker = document.getElementById('photoPicker');
+function triggerPhotoPick(targetId) {
+  activePhotoTargetId = targetId;
+  photoPicker.click();
+}
+photoPicker.addEventListener('change', () => {
+  const files = Array.from(photoPicker.files || []);
+  if (!files.length) return;
+  files.forEach((file, i) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (i === 0 && activePhotoTargetId) {
+        const idx = state.photos.findIndex(p => p.id === activePhotoTargetId);
+        if (idx >= 0) state.photos[idx].src = reader.result;
+      } else {
+        state.photos.push({ id: 'p_' + Date.now() + '_' + i, caption: file.name.replace(/\.[^.]+$/, ''), src: reader.result });
+      }
+      saveState();
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  photoPicker.value = '';
+  activePhotoTargetId = null;
+});
+
+document.getElementById('addPhotoSlotBtn').addEventListener('click', () => {
+  state.photos.push({ id: 'p_' + Date.now(), caption: 'add a photo', src: '' });
+  saveState();
+  renderPhotos();
+});
+document.getElementById('clearPhotosBtn').addEventListener('click', () => {
+  state.photos = [];
+  saveState();
+  renderPhotos();
+});
+
+document.getElementById('addLetterBtn').addEventListener('click', () => {
+  state.letters.push({ id: 'l_' + Date.now(), title: 'New letter', tag: 'note', body: 'Write something here.' });
+  saveState();
+  renderLetters();
+});
+
+document.getElementById('addNoteBtn').addEventListener('click', () => {
+  state.notes.push({ id: 'n_' + Date.now(), text: '' });
+  saveState();
+  renderNotes();
+});
+
+document.getElementById('spotifyForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  state.spotifyUrl = document.getElementById('spotifyInput').value.trim();
+  saveState();
+  renderSpotify();
+});
+document.getElementById('clearSpotifyBtn').addEventListener('click', () => {
+  state.spotifyUrl = '';
+  saveState();
+  renderSpotify();
+});
+
+const vidFile = document.getElementById('vidFile');
+const vid = document.getElementById('vid');
+const screen = document.getElementById('screen');
+const changeVideoBtn = document.getElementById('changeVideoBtn');
+const removeVideoBtn = document.getElementById('removeVideoBtn');
+let vidUrl = null;
+
+function openVideoPicker() { vidFile.click(); }
+document.getElementById('pickVideoBtn').addEventListener('click', openVideoPicker);
+changeVideoBtn.addEventListener('click', openVideoPicker);
+removeVideoBtn.addEventListener('click', () => {
+  vid.pause();
+  vid.removeAttribute('src');
+  if (vidUrl) URL.revokeObjectURL(vidUrl);
+  vidUrl = null;
+  screen.classList.remove('has-video');
+  changeVideoBtn.style.display = 'none';
+  removeVideoBtn.style.display = 'none';
+});
+vidFile.addEventListener('change', () => {
+  const file = vidFile.files && vidFile.files[0];
+  if (!file) return;
+  if (vidUrl) URL.revokeObjectURL(vidUrl);
+  vidUrl = URL.createObjectURL(file);
+  vid.src = vidUrl;
+  screen.classList.add('has-video');
+  changeVideoBtn.style.display = '';
+  removeVideoBtn.style.display = '';
+  vid.play().catch(() => {});
+});
+
+const lightbox = document.getElementById('lightbox');
+function openLightbox(src, caption) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption || '';
+  lightbox.classList.add('open');
+}
+document.getElementById('closeLightbox').addEventListener('click', () => lightbox.classList.remove('open'));
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+
+const modeBtn = document.getElementById('modeBtn');
+const editableEls = [
+  ['brandText', 'brand'],
+  ['heroTitle', 'heroTitle'],
+  ['heroSub', 'heroSub'],
+  ['footerNote', 'footerNote']
+];
+function applyEditMode() {
+  document.body.classList.toggle('view-only', !editing);
+  modeBtn.textContent = editing ? 'Preview page' : 'Edit page';
+  editableEls.forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    if (key === 'heroTitle') el.innerHTML = state[key];
+    else el.textContent = state[key];
+    el.contentEditable = editing ? 'true' : 'false';
+  });
+  renderNotes();
+}
+editableEls.forEach(([elId, key]) => {
+  const el = document.getElementById(elId);
+  el.addEventListener('input', () => {
+    state[key] = key === 'heroTitle' ? el.innerHTML : el.textContent;
+    saveState();
+  });
+});
+modeBtn.addEventListener('click', () => {
+  editing = !editing;
+  applyEditMode();
+});
+
+applyEditMode();
+renderLetters();
+renderPhotos();
+renderSpotify();
+</script>
+</body>
+</html>
